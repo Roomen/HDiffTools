@@ -13,4 +13,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="HDiffTools.Core/HDiffTools.Core.csproj" />
+  </ItemGroup>
+
 </Project>

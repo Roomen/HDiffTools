@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="HDiffTools.Core/HDiffTools.Core.csproj" />
+  <Project Path="HDiffTools.App/HDiffTools.App.csproj" />
   <Project Path="HDiffTools.csproj" />
 </Solution>

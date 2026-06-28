@@ -1,43 +1,10 @@
+using HDiffTools.Core;
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HDiffTools
 {
-    [StructLayout(LayoutKind.Sequential, Pack = 1)]
-    public struct PkgHeaderInfo
-    {
-        public uint magicNum;
-        public uint pkgHeaderVersion;
-        public uint pkgType;
-        public uint pkgEncType;
-        public uint pkgDataSize;
-        public uint pkgDataCRC32;
-        public uint patchFileSize;
-        public uint oldFileSize;
-        public uint oldFileCRC32;
-        public uint newFileSize;
-        public uint newFileCRC32;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 32)]
-        public byte[] newFileInfo;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 48)]
-        public byte[] userDefine;
-        public uint pkgHeaderCRC32;
-
-        public static PkgHeaderInfo Create()
-        {
-            PkgHeaderInfo h = new PkgHeaderInfo();
-            h.magicNum = 0x6b636553;
-            h.newFileInfo = new byte[32];
-            h.userDefine = new byte[48];
-            return h;
-        }
-    }
-
     public partial class Form1 : Form
     {
         private TextBox txtOldPath, txtNewPath, txtUserDefine, txtBlankPath, txtLog;
@@ -47,7 +14,7 @@ namespace HDiffTools
 
         public Form1()
         {
-            this.Text = "HPatchLite (hdiffi) ¹Ì¼þ´ò°ü¹¤¾ß v1.1";
+            this.Text = "HPatchLite (hdiffi) å›ºä»¶å·®åˆ†å·¥å…· v1.1";
             this.Size = new System.Drawing.Size(620, 580);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -59,22 +26,23 @@ namespace HDiffTools
         private void InitializeCustomLayout()
         {
             int top = 20;
-            AddLabel("¾É¹Ì¼þÂ·¾¶ (*_Release.bin):", top);
+            AddLabel("æ—§å›ºä»¶è·¯å¾„ (*_Release.bin):", top);
             txtOldPath = AddTextBox(top += 20, 450);
             AddBrowseButton(top, (s, e) => SelectFile(txtOldPath));
 
-            AddLabel("ÐÂ¹Ì¼þÂ·¾¶ (*_Release.bin):", top += 40);
+            AddLabel("æ–°å›ºä»¶è·¯å¾„ (*_Release.bin):", top += 40);
             txtNewPath = AddTextBox(top += 20, 450);
             AddBrowseButton(top, (s, e) => SelectFile(txtNewPath));
 
-            AddLabel("×Ô¶¨ÒåÐÅÏ¢ (UserDefine):", top += 40);
+            AddLabel("è‡ªå®šä¹‰ä¿¡æ¯ (UserDefine):", top += 40);
             txtUserDefine = AddTextBox(top += 20, 540);
 
-            chkNoEncrypt = new CheckBox { Text = "Éú³ÉÔ­Ê¼°ü", Left = 20, Top = top += 40, Checked = false, AutoSize = true };
-            chkCompress = new CheckBox { Text = "Éú³ÉÑ¹Ëõ°ü", Left = 120, Top = top, Checked = true, AutoSize = true };
-            chkDiff = new CheckBox { Text = "Éú³ÉË«Ïò²î·Ö°ü", Left = 220, Top = top, Checked = true, AutoSize = true };
+            chkNoEncrypt = new CheckBox { Text = "ç”ŸæˆåŽŸå§‹åŒ…", Left = 20, Top = top += 40, Checked = false, AutoSize = true };
+            chkCompress = new CheckBox { Text = "ç”ŸæˆåŽ‹ç¼©åŒ…", Left = 120, Top = top, Checked = true, AutoSize = true };
+            chkDiff = new CheckBox { Text = "ç”ŸæˆåŒå‘å·®åˆ†åŒ…", Left = 220, Top = top, Checked = true, AutoSize = true };
 
-            chkCompress.CheckedChanged += (s, e) => {
+            chkCompress.CheckedChanged += (s, e) =>
+            {
                 lblBlank.Visible = btnBlank.Visible = txtBlankPath.Visible = chkCompress.Checked;
             };
 
@@ -82,12 +50,12 @@ namespace HDiffTools
             this.Controls.Add(chkCompress);
             this.Controls.Add(chkDiff);
 
-            lblBlank = AddLabel("BLANK.bin Â·¾¶ (Ä¬ÈÏÎªexeËùÔÚÄ¿Â¼):", top += 30);
+            lblBlank = AddLabel("BLANK.bin è·¯å¾„ (é»˜è®¤exeæ‰€åœ¨ç›®å½•):", top += 30);
             txtBlankPath = AddTextBox(top += 20, 450);
             btnBlank = AddBrowseButton(top, (s, e) => SelectFile(txtBlankPath));
             lblBlank.Visible = btnBlank.Visible = txtBlankPath.Visible = chkCompress.Checked;
 
-            Button btnGo = new Button { Text = "¿ªÊ¼ÈÎÎñ", Top = top += 50, Left = 20, Width = 540, Height = 45, BackColor = System.Drawing.Color.LightGreen };
+            Button btnGo = new Button { Text = "å¼€å§‹ç”Ÿæˆ", Top = top += 50, Left = 20, Width = 540, Height = 45, BackColor = System.Drawing.Color.LightGreen };
             btnGo.Click += OnStart;
             this.Controls.Add(btnGo);
 
@@ -97,148 +65,74 @@ namespace HDiffTools
 
         private void OnStart(object sender, EventArgs e)
         {
-            if (!File.Exists(txtNewPath.Text)) { MessageBox.Show("ÇëÑ¡ÔñÐÂ¹Ì¼þ£¡"); return; }
+            if (!File.Exists(txtNewPath.Text))
+            {
+                MessageBox.Show("è¯·é€‰æ‹©æ–°å›ºä»¶ï¼");
+                return;
+            }
 
             try
             {
-                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                string hdiffi = Path.Combine(baseDir, "hdiffi.exe");
-                string workDir = Path.GetDirectoryName(txtNewPath.Text);
-
-                // --- 1. ½âÎöÐÂ¹Ì¼þÃüÃû (´¦ÀíÊ±¼ä´Á) ---
-                string newFull = Path.GetFileNameWithoutExtension(txtNewPath.Text);
-                string[] newParts = newFull.Split('_');
-                string ver = newParts.Length > 0 ? newParts[0] : "Ver";
-                string ts = newParts.Length > 1 ? newParts[1] : "0";
-
-                // --- 2. ½âÎö¾É¹Ì¼þÃüÃû (´¦ÀíÊ±¼ä´Á) ---
-                string oldVer = "Old", oldTs = "0";
-                if (File.Exists(txtOldPath.Text))
+                FirmwarePackageOptions options = new FirmwarePackageOptions
                 {
-                    string oldFull = Path.GetFileNameWithoutExtension(txtOldPath.Text);
-                    string[] oldParts = oldFull.Split('_');
-                    oldVer = oldParts.Length > 0 ? oldParts[0] : "OldVer";
-                    oldTs = oldParts.Length > 1 ? oldParts[1] : "0";
-                }
+                    NewFirmwarePath = txtNewPath.Text,
+                    OldFirmwarePath = txtOldPath.Text,
+                    BlankFilePath = txtBlankPath.Text,
+                    UserDefine = txtUserDefine.Text,
+                    GenerateOrigin = chkNoEncrypt.Checked,
+                    GenerateCompressed = chkCompress.Checked,
+                    GenerateBidirectionalDiff = chkDiff.Checked,
+                    ToolDirectory = AppDomain.CurrentDomain.BaseDirectory
+                };
 
-                // Ô­Ê¼¹Ì¼þ´ò°ü
-                if (chkNoEncrypt.Checked)
+                FirmwarePackageResult result = new FirmwarePackageBuilder().Build(options);
+                foreach (string message in result.Messages)
                 {
-                    string originOut = Path.Combine(workDir, string.Format("{0}_{1}_Origin.bin", ver, ts));
-                    PackFile(txtNewPath.Text, originOut, 1);
-                    Log("³É¹¦: Ô­Ê¼¹Ì¼þ -> " + Path.GetFileName(originOut));
-                }
-
-                // Ñ¹Ëõ¹Ì¼þ´ò°ü
-                if (chkCompress.Checked)
-                {
-                    string blankFile = string.IsNullOrEmpty(txtBlankPath.Text) ? Path.Combine(baseDir, "BLANK.bin") : txtBlankPath.Text;
-                    if (File.Exists(blankFile))
-                    {
-                        string compOut = Path.Combine(workDir, string.Format("{0}_{1}_comp.bin", ver, ts));
-                        InvokeLite(hdiffi, string.Format("-c-tuz-1024 -f \"{0}\" \"{1}\" \"{2}.tmp\"", blankFile, txtNewPath.Text, compOut));
-                        PackFile(compOut + ".tmp", compOut, 2, blankFile, txtNewPath.Text);
-                        Log("³É¹¦: Ñ¹Ëõ¹Ì¼þ -> " + Path.GetFileName(compOut));
-                    }
-                    else
-                    {
-                        Log("Ìø¹ýÑ¹Ëõ: Î´ÕÒµ½ " + blankFile);
-                    }
-                }
-
-                // ²î·Ö¹Ì¼þÉú³É (Ë«Ïò)
-                if (chkDiff.Checked && File.Exists(txtOldPath.Text))
-                {
-                    // ·½Ïò A: ¾É -> ÐÂ (³£¹æÉý¼¶)
-                    string diffOutA = Path.Combine(workDir, string.Format("{0}_{1}_to_{2}_{3}.bin", oldVer, oldTs, ver, ts));
-                    Log(string.Format("ÕýÔÚÉú³É²î·Ö [¾É->ÐÂ]: {0} -> {1}", oldVer, ver));
-                    InvokeLite(hdiffi, string.Format("-c-tuz-1024 -f \"{0}\" \"{1}\" \"{2}.tmp\"", txtOldPath.Text, txtNewPath.Text, diffOutA));
-                    PackFile(diffOutA + ".tmp", diffOutA, 3, txtOldPath.Text, txtNewPath.Text);
-                    Log("³É¹¦: " + Path.GetFileName(diffOutA));
-
-                    // ·½Ïò B: ÐÂ -> ¾É (»Ø¹ö²î·Ö)
-                    string diffOutB = Path.Combine(workDir, string.Format("{0}_{1}_to_{2}_{3}.bin", ver, ts, oldVer, oldTs));
-                    Log(string.Format("ÕýÔÚÉú³É²î·Ö [ÐÂ->¾É]: {0} -> {1}", ver, oldVer));
-                    InvokeLite(hdiffi, string.Format("-c-tuz-1024 -f \"{0}\" \"{1}\" \"{2}.tmp\"", txtNewPath.Text, txtOldPath.Text, diffOutB));
-                    PackFile(diffOutB + ".tmp", diffOutB, 3, txtNewPath.Text, txtOldPath.Text);
-                    Log("³É¹¦: " + Path.GetFileName(diffOutB));
+                    Log(message);
                 }
             }
-            catch (Exception ex) { Log("Òì³£: " + ex.Message); }
-        }
-
-        // --- ºËÐÄ¹¤¾ß·½·¨±£³Ö²»±ä ---
-        private void InvokeLite(string exe, string args)
-        {
-            if (!File.Exists(exe)) throw new Exception("È±Ê§¹¤¾ß: " + exe);
-            ProcessStartInfo psi = new ProcessStartInfo(exe, args) { CreateNoWindow = true, UseShellExecute = false };
-            using (Process p = Process.Start(psi)) { if (p != null) p.WaitForExit(); }
-        }
-
-        private void PackFile(string src, string dst, uint type, string oldF = null, string newF = null)
-        {
-            PkgHeaderInfo h = PkgHeaderInfo.Create();
-            byte[] data = File.ReadAllBytes(src);
-            byte[] infoRef = File.ReadAllBytes(newF ?? src);
-
-            h.pkgType = type;
-            h.pkgDataSize = (uint)data.Length;
-            h.patchFileSize = h.pkgDataSize;
-            h.pkgDataCRC32 = CalculateCRC(data);
-            h.newFileSize = (uint)infoRef.Length;
-            h.newFileCRC32 = CalculateCRC(infoRef);
-
-            if (infoRef.Length > 0x4020) Array.Copy(infoRef, 0x4000, h.newFileInfo, 0, 32);
-            byte[] u = Encoding.UTF8.GetBytes(txtUserDefine.Text ?? "");
-            Array.Copy(u, 0, h.userDefine, 0, Math.Min(u.Length, 48));
-
-            if (oldF != null && File.Exists(oldF))
+            catch (Exception ex)
             {
-                byte[] oData = File.ReadAllBytes(oldF);
-                h.oldFileSize = (uint)oData.Length;
-                h.oldFileCRC32 = CalculateCRC(oData);
+                Log("å¼‚å¸¸: " + ex.Message);
             }
-
-            byte[] rawH = StructToBytes(h);
-
-            h.pkgHeaderCRC32 = CalculateCRC(rawH.Take(124).ToArray());
-
-            using (FileStream fs = new FileStream(dst, FileMode.Create))
-            {
-                byte[] head = StructToBytes(h);
-                fs.Write(head, 0, head.Length);
-                fs.Write(data, 0, data.Length);
-            }
-            if (src.EndsWith(".tmp")) File.Delete(src);
         }
 
-        private uint CalculateCRC(byte[] data)
+        private Label AddLabel(string text, int top)
         {
-            uint c = 0xFFFFFFFF;
-            for (int i = 0; i < data.Length; i++)
-            {
-                c ^= data[i];
-                for (int j = 0; j < 8; j++)
-                    c = (c >> 1) ^ (0xEDB88320 & (uint)-(c & 1));
-            }
-            return ~c;
+            Label label = new Label { Text = text, Left = 20, Top = top, AutoSize = true };
+            this.Controls.Add(label);
+            return label;
         }
 
-        private byte[] StructToBytes(PkgHeaderInfo h)
+        private TextBox AddTextBox(int top, int width)
         {
-            int s = Marshal.SizeOf(h);
-            byte[] b = new byte[s];
-            IntPtr p = Marshal.AllocHGlobal(s);
-            Marshal.StructureToPtr(h, p, true);
-            Marshal.Copy(p, b, 0, s);
-            Marshal.FreeHGlobal(p);
-            return b;
+            TextBox textBox = new TextBox { Left = 20, Top = top, Width = width };
+            this.Controls.Add(textBox);
+            return textBox;
         }
 
-        private Label AddLabel(string text, int top) { Label l = new Label { Text = text, Left = 20, Top = top, AutoSize = true }; this.Controls.Add(l); return l; }
-        private TextBox AddTextBox(int top, int width) { TextBox t = new TextBox { Left = 20, Top = top, Width = width }; this.Controls.Add(t); return t; }
-        private Button AddBrowseButton(int top, EventHandler click) { Button b = new Button { Text = "...", Left = 480, Top = top - 2, Width = 80 }; b.Click += click; this.Controls.Add(b); return b; }
-        private void SelectFile(TextBox target) { using (OpenFileDialog ofd = new OpenFileDialog { Filter = "binÎÄ¼þ|*.bin" }) { if (ofd.ShowDialog() == DialogResult.OK) target.Text = ofd.FileName; } }
-        private void Log(string msg) { txtLog.AppendText(string.Format("[{0:HH:mm:ss}] {1}\r\n", DateTime.Now, msg)); }
+        private Button AddBrowseButton(int top, EventHandler click)
+        {
+            Button button = new Button { Text = "...", Left = 480, Top = top - 2, Width = 80 };
+            button.Click += click;
+            this.Controls.Add(button);
+            return button;
+        }
+
+        private void SelectFile(TextBox target)
+        {
+            using (OpenFileDialog openFileDialog = new OpenFileDialog { Filter = "binæ–‡ä»¶|*.bin" })
+            {
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    target.Text = openFileDialog.FileName;
+                }
+            }
+        }
+
+        private void Log(string msg)
+        {
+            txtLog.AppendText(string.Format("[{0:HH:mm:ss}] {1}\r\n", DateTime.Now, msg));
+        }
     }
 }
