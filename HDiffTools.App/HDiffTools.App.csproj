@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType Condition="!$(RuntimeIdentifier.StartsWith('win'))">Exe</OutputType>
+    <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../HDiffTools.Core/HDiffTools.Core.csproj" />
+  </ItemGroup>
+
+  <!-- macOS: auto-create .app bundle after publish -->
+  <Target Name="CreateMacAppBundle" AfterTargets="Publish" Condition="$([MSBuild]::IsOSPlatform('OSX')) And $(RuntimeIdentifier.StartsWith('osx'))">
+    <PropertyGroup>
+      <AppRawBinary>$(PublishDir)HDiffTools.bin</AppRawBinary>
+      <AppBundleDir>$(PublishDir)HDiffTools.app</AppBundleDir>
+      <AppMacOSDir>$(AppBundleDir)/Contents/MacOS</AppMacOSDir>
+      <AppResDir>$(AppBundleDir)/Contents/Resources</AppResDir>
+    </PropertyGroup>
+    <!-- Rename binary to avoid case-insensitive collision with .app dir -->
+    <Move SourceFiles="$(PublishDir)$(AssemblyName)" DestinationFiles="$(AppRawBinary)" Condition="Exists('$(PublishDir)$(AssemblyName)')" />
+    <!-- Create .app bundle structure -->
+    <MakeDir Directories="$(AppMacOSDir)" />
+    <MakeDir Directories="$(AppResDir)" />
+    <!-- Move binary and companions into bundle -->
+    <Move SourceFiles="$(AppRawBinary)" DestinationFiles="$(AppMacOSDir)/HDiffTools" Condition="Exists('$(AppRawBinary)')" />
+    <Move SourceFiles="$(PublishDir)hdiffi" DestinationFiles="$(AppMacOSDir)/hdiffi" Condition="Exists('$(PublishDir)hdiffi')" />
+    <!-- If no real hdiffi, copy from tools/ (bundled binary) -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/tools/hdiffi" DestinationFiles="$(AppMacOSDir)/hdiffi" Condition="!Exists('$(AppMacOSDir)/hdiffi') And Exists('$(MSBuildProjectDirectory)/tools/hdiffi')" />
+    <!-- Fallback to stub if no real hdiffi available -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/hdiffi.stub.sh" DestinationFiles="$(AppMacOSDir)/hdiffi" Condition="!Exists('$(AppMacOSDir)/hdiffi')" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/Info.plist" DestinationFiles="$(AppBundleDir)/Contents/Info.plist" />
+    <Exec Command="chmod +x &quot;$(AppMacOSDir)/HDiffTools&quot; &quot;$(AppMacOSDir)/hdiffi&quot;" Condition="Exists('$(AppMacOSDir)/hdiffi')" />
+    <Exec Command="xattr -cr &quot;$(AppBundleDir)&quot;" />
+    <Message Importance="high" Text="✅ .app bundle created at: $(AppBundleDir)" />
+  </Target>
+  <!-- Windows: copy hdiffi.exe from tools/ after publish -->
+  <Target Name="CopyWinHdiffi" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('win')) And Exists('$(MSBuildProjectDirectory)/tools/hdiffi.exe')">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/tools/hdiffi.exe" DestinationFiles="$(PublishDir)hdiffi.exe" />
+    <Message Importance="high" Text="✅ hdiffi.exe copied to publish output" />
+  </Target>
+
+</Project>

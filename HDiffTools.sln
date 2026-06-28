@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HDiffTools", "HDiffTools.csproj", "{3A0CDB37-F4D3-4FAD-AD08-9B9829B3C001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HDiffTools.Core", "HDiffTools.Core\HDiffTools.Core.csproj", "{B2C3810A-BB56-4466-901E-05CE39232D1C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HDiffTools.App", "HDiffTools.App\HDiffTools.App.csproj", "{6BA67C27-8E1B-455E-B10B-56F871B5C693}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3A0CDB37-F4D3-4FAD-AD08-9B9829B3C001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A0CDB37-F4D3-4FAD-AD08-9B9829B3C001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A0CDB37-F4D3-4FAD-AD08-9B9829B3C001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A0CDB37-F4D3-4FAD-AD08-9B9829B3C001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2C3810A-BB56-4466-901E-05CE39232D1C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2C3810A-BB56-4466-901E-05CE39232D1C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2C3810A-BB56-4466-901E-05CE39232D1C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2C3810A-BB56-4466-901E-05CE39232D1C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6BA67C27-8E1B-455E-B10B-56F871B5C693}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6BA67C27-8E1B-455E-B10B-56F871B5C693}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6BA67C27-8E1B-455E-B10B-56F871B5C693}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6BA67C27-8E1B-455E-B10B-56F871B5C693}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
