@@ -1,0 +1,82 @@
+# HDiffTools
+
+HPatchLite (hdiffi) 固件差分工具 — 跨平台桌面上位机。
+
+## 功能
+
+- **原始包**：固件二进制 + 包头封装
+- **压缩包**：基于 BLANK.bin 的固件压缩，减小 OTA 包体
+- **双向差分包**：新旧固件互为差分，支持增量升级和回滚
+
+## 架构
+
+```
+HDiffTools.sln
+├── HDiffTools.Core/        # 共享核心库 (net10.0)
+│   ├── FirmwarePackageBuilder   # 固件打包逻辑
+│   ├── HdiffiRunner             # hdiffi CLI 封装
+│   ├── PkgHeaderSerializer      # 包头序列化
+│   └── Crc32                    # CRC 校验
+├── HDiffTools.App/         # Avalonia 跨平台 UI
+│   └── MainWindow               # macOS / Windows 双端界面
+└── HDiffTools/             # WinForms (Windows 旧版保留)
+    └── Form1
+```
+
+## 下载
+
+| 平台 | 版本 | 链接 |
+|------|------|------|
+| macOS (Apple Silicon) | v2.0.0 | [下载](https://git.logan825.org/logan/HDiffTools/releases/download/v2.0.0/HDiffTools_v2.0.0_macos-arm64.zip) |
+| Windows (x64) | v2.0.0 | [下载](https://git.logan825.org/logan/HDiffTools/releases/download/v2.0.0/HDiffTools_v2.0.0_win-x64.zip) |
+
+> macOS 版解压后得到 `HDiffTools.app`，双击运行。Windows 版解压后运行 `HDiffTools.App.exe`。
+
+## 构建
+
+### 环境要求
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- macOS / Windows / Linux
+
+### 编译
+
+```bash
+git clone https://git.logan825.org/logan/HDiffTools.git
+cd HDiffTools
+
+# 还原依赖
+dotnet restore
+
+# 构建
+dotnet build -c Release
+```
+
+### 发布单文件
+
+```bash
+# macOS
+dotnet publish HDiffTools.App -c Release -r osx-arm64 -o bin/osx-arm64
+
+# Windows
+dotnet publish HDiffTools.App -c Release -r win-x64 -o bin/win-x64
+```
+
+macOS 发布后自动生成 `.app` bundle。
+
+## 使用
+
+1. 选择 **新固件**（`*_Release.bin`）
+2. 选择 **旧固件**（可选，用于差分）
+3. 输入自定义信息（可选，最长 48 字节）
+4. 勾选需要的包类型：原始包 / 压缩包 / 差分包
+5. 点击 **开始生成**
+
+## 依赖
+
+- [HPatchLite](https://github.com/sisong/HPatchLite) v0.4.3 — 已内置，无需额外安装
+- BLANK.bin — 空白固件模板，用于压缩包生成
+
+## License
+
+MIT
