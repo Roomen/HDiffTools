@@ -34,6 +34,29 @@
 
 当前历史提交较简短，例如 `init`、`update`。后续提交建议使用更明确的祈使句，例如 `Add firmware package header validation`。Pull Request 应包含简要说明、构建/测试结果、受影响的 UI 路径；若有可见 WinForms 改动，应附截图。关联相关 issue 或需求，并说明是否依赖 `hdiffi.exe`、`BLANK.bin` 等外部运行文件。
 
+## 任务完成后的自动流程
+
+每次完成功能或修复任务后，必须自动执行以下步骤：
+
+1. **更新版本号**（`Directory.Build.props`）：patch 号 +1（如 `2.0.1` → `2.0.2`）
+2. **发布二进制到 `bin/<version>/`**：
+   ```bash
+   dotnet publish HDiffTools.App/HDiffTools.App.csproj -c Release -r <rid> --self-contained -p:DebugType=None -p:DebugSymbols=false -o bin/<version>/<rid>
+   ```
+   三个目标 RID：`osx-arm64`、`win-x64`、`win-arm64`
+   
+   输出结构：
+   ```
+   bin/2.0.2/
+     osx-arm64/HDiffTools.app/...
+     win-x64/HDiffTools.App.exe
+     win-arm64/HDiffTools.App.exe
+   ```
+3. **漏洞扫描**：
+   ```bash
+   dotnet list HDiffTools.App/HDiffTools.App.csproj package --vulnerable --include-transitive
+   ```
+
 ## 安全与配置提示
 
 不要提交私有签名密钥、本地 `.csproj.user` 设置、生成的固件包或机器相关路径。固件输入和生成的二进制文件应视为构建/测试产物，而不是源码。
