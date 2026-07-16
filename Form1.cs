@@ -14,7 +14,7 @@ namespace HDiffTools
 
         public Form1()
         {
-            this.Text = "HPatchLite (hdiffi) 固件差分工具 v1.1";
+            this.Text = "HPatchLite (hdiffi) 固件差分工具 v2.0.1";
             this.Size = new System.Drawing.Size(620, 580);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -50,7 +50,7 @@ namespace HDiffTools
             this.Controls.Add(chkCompress);
             this.Controls.Add(chkDiff);
 
-            lblBlank = AddLabel("BLANK.bin 路径 (默认exe所在目录):", top += 30);
+            lblBlank = AddLabel("BLANK.bin 路径 (留空使用内置文件):", top += 30);
             txtBlankPath = AddTextBox(top += 20, 450);
             btnBlank = AddBrowseButton(top, (s, e) => SelectFile(txtBlankPath));
             lblBlank.Visible = btnBlank.Visible = txtBlankPath.Visible = chkCompress.Checked;

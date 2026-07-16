@@ -2,23 +2,26 @@ using System.Diagnostics;
 
 namespace HDiffTools.Core;
 
-public sealed class HdiffiRunner
+public sealed class HdiffiRunner : IDisposable
 {
     public const string RequiredVersion = "HPatchLite::hdiffi v0.4.3";
+    private const string WindowsResourceName = "HDiffTools.Core.Resources.hdiffi.exe";
 
-    private readonly string executablePath;
+    private readonly string configuredExecutablePath;
+    private TemporaryEmbeddedFile? embeddedExecutable;
 
     public HdiffiRunner(string? toolDirectory)
     {
         string baseDir = string.IsNullOrWhiteSpace(toolDirectory) ? AppContext.BaseDirectory : toolDirectory;
         string executableName = OperatingSystem.IsWindows() ? "hdiffi.exe" : "hdiffi";
-        executablePath = Path.Combine(baseDir, executableName);
+        configuredExecutablePath = Path.Combine(baseDir, executableName);
     }
 
-    public string ExecutablePath => executablePath;
+    public string ExecutablePath => ResolveExecutablePath();
 
     public void EnsureAvailable(bool validateVersion)
     {
+        string executablePath = ResolveExecutablePath();
         if (!File.Exists(executablePath))
         {
             throw new FileNotFoundException("缺失工具", executablePath);
@@ -68,6 +71,7 @@ public sealed class HdiffiRunner
 
     private Process StartProcess(string arguments, bool redirectOutput)
     {
+        string executablePath = ResolveExecutablePath();
         ProcessStartInfo psi = new ProcessStartInfo(executablePath, arguments)
         {
             CreateNoWindow = true,
@@ -83,5 +87,21 @@ public sealed class HdiffiRunner
     private static string Quote(string value)
     {
         return "\"" + value.Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+    }
+
+    private string ResolveExecutablePath()
+    {
+        if (File.Exists(configuredExecutablePath) || !OperatingSystem.IsWindows())
+        {
+            return configuredExecutablePath;
+        }
+
+        embeddedExecutable ??= TemporaryEmbeddedFile.Create(WindowsResourceName, "hdiffi.exe");
+        return embeddedExecutable.FilePath;
+    }
+
+    public void Dispose()
+    {
+        embeddedExecutable?.Dispose();
     }
 }

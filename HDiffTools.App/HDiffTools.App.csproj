@@ -9,6 +9,7 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <RuntimeIdentifiers>win-x64;win-arm64;osx-arm64;osx-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
@@ -45,10 +46,4 @@
     <Exec Command="xattr -cr &quot;$(AppBundleDir)&quot;" />
     <Message Importance="high" Text="✅ .app bundle created at: $(AppBundleDir)" />
   </Target>
-  <!-- Windows: copy hdiffi.exe from tools/ after publish -->
-  <Target Name="CopyWinHdiffi" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('win')) And Exists('$(MSBuildProjectDirectory)/tools/hdiffi.exe')">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)/tools/hdiffi.exe" DestinationFiles="$(PublishDir)hdiffi.exe" />
-    <Message Importance="high" Text="✅ hdiffi.exe copied to publish output" />
-  </Target>
-
 </Project>

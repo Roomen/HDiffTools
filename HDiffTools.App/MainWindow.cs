@@ -21,7 +21,7 @@ public sealed class MainWindow : Window
 
     public MainWindow()
     {
-        Title = "HPatchLite 固件差分工具";
+        Title = "HPatchLite 固件差分工具 v2.0.1";
         Width = 640;
         Height = 620;
         MinWidth = 560;
@@ -59,7 +59,7 @@ public sealed class MainWindow : Window
         options.Children.Add(chkDiff);
         root.Children.Add(options);
 
-        lblBlank = new TextBlock { Text = "BLANK.bin 路径 (默认程序所在目录):" };
+        lblBlank = new TextBlock { Text = "BLANK.bin 路径 (留空使用内置文件):" };
         root.Children.Add(lblBlank);
         Grid blankRow = CreateFileRow();
         txtBlankPath = (TextBox)blankRow.Children[0];
