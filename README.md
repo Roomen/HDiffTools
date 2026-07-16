@@ -29,9 +29,9 @@ HDiffTools.sln
 
 | 平台 | 版本 | 链接 |
 |------|------|------|
-| macOS (Apple Silicon) | v2.0.0 | [下载](https://git.logan825.org/logan/HDiffTools/releases/download/v2.0.0/HDiffTools_v2.0.0_macos-arm64.zip) |
-| Windows (x64) | v2.0.0 | [下载](https://git.logan825.org/logan/HDiffTools/releases/download/v2.0.0/HDiffTools_v2.0.0_win-x64.zip) |
-| Windows (ARM64) | 构建后提供 | — |
+| macOS (Apple Silicon) | v2.0.1 | [下载](https://github.com/Roomen/HDiffTools/releases) |
+| Windows (x64) | v2.0.1 | [下载](https://github.com/Roomen/HDiffTools/releases) |
+| Windows (ARM64) | v2.0.1 | [下载](https://github.com/Roomen/HDiffTools/releases) |
 
 > macOS 版解压后得到 `HDiffTools.app`，双击运行。Windows 版解压后运行 `HDiffTools.App.exe`。
 
@@ -45,7 +45,7 @@ HDiffTools.sln
 ### 编译
 
 ```bash
-git clone https://git.logan825.org/logan/HDiffTools.git
+git clone https://github.com/Roomen/HDiffTools.git
 cd HDiffTools
 
 # 还原依赖
