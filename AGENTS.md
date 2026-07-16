@@ -41,7 +41,7 @@
 1. **更新版本号**（`Directory.Build.props`）：patch 号 +1（如 `2.0.1` → `2.0.2`）
 2. **发布二进制到 `bin/<version>/`**：
    ```bash
-   dotnet publish HDiffTools.App/HDiffTools.App.csproj -c Release -r <rid> --self-contained -p:DebugType=None -p:DebugSymbols=false -o bin/<version>/<rid>
+   dotnet publish HDiffTools.App/HDiffTools.App.csproj -c Release -r <rid> --self-contained -o bin/<version>/<rid>
    ```
    三个目标 RID：`osx-arm64`、`win-x64`、`win-arm64`
    

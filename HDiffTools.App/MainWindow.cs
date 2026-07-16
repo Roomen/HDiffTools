@@ -21,7 +21,7 @@ public sealed class MainWindow : Window
 
     public MainWindow()
     {
-        Title = "HPatchLite 固件差分工具 v2.0.1";
+        Title = "HPatchLite 固件差分工具 v2.0.3";
         Width = 640;
         Height = 620;
         MinWidth = 560;

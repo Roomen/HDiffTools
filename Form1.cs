@@ -14,7 +14,7 @@ namespace HDiffTools
 
         public Form1()
         {
-            this.Text = "HPatchLite (hdiffi) 固件差分工具 v2.0.1";
+            this.Text = "HPatchLite (hdiffi) 固件差分工具 v2.0.3";
             this.Size = new System.Drawing.Size(620, 580);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
