@@ -52,7 +52,13 @@
      win-x64/HDiffTools.App.exe
      win-arm64/HDiffTools.App.exe
    ```
-3. **漏洞扫描**：
+3. **创建 GitHub Release**：
+   ```bash
+   git tag -a v<version> -m "v<version>: <简述>"
+   git push github v<version>
+   gh release create v<version> --title "v<version> - <简述>" --notes "<详细说明>" bin/<version>/HDiffTools_v<version>_*.zip
+   ```
+4. **漏洞扫描**：
    ```bash
    dotnet list HDiffTools.App/HDiffTools.App.csproj package --vulnerable --include-transitive
    ```
