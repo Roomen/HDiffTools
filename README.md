@@ -62,7 +62,24 @@ dotnet publish HDiffTools.App -c Release -r osx-arm64 -o bin/osx-arm64
 dotnet publish HDiffTools.App -c Release -r win-x64 -o bin/win-x64
 ```
 
-macOS 发布后自动生成 `.app` bundle。
+macOS 发布后自动生成 `.app` bundle。该 bundle 仅适合本机开发测试；发给其他用户前，
+必须进行 Developer ID 签名与 Apple 公证：
+
+```bash
+scripts/release-macos.sh \
+  --version 2.0.1 \
+  --identity "Developer ID Application: Your Name (TEAMID)" \
+  --notary-profile "HDiffTools-notary"
+```
+
+证书申请、钥匙串凭据配置和 Intel 构建方式见
+[`docs/cross-platform-build.md`](docs/cross-platform-build.md)。
+
+仅供少量可信用户使用且没有 Apple Developer 证书时，可以生成带首次打开说明的内部包：
+
+```bash
+scripts/package-macos-internal.sh --version 2.0.0
+```
 
 ## 使用
 
