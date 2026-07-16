@@ -18,15 +18,46 @@ Keep compatibility-sensitive changes in the core project so Windows and macOS us
 The required tool version is:
 
 ```text
-HPatchLite::hdiffi v1.0.2
+HPatchLite::hdiffi v0.4.3
 ```
 
-Place the platform-specific executable beside the application:
+macOS 仍需将平台工具放在应用内。Windows 版本会把 `hdiffi.exe` 嵌入单文件 EXE，
+并在实际生成包时释放到临时目录：
 
-- Windows: `hdiffi.exe`
 - macOS: `hdiffi`
 
 The core runner validates `hdiffi -v` before generating compressed or diff packages.
+
+## Windows 单文件发布
+
+Windows 同时支持 x64 与 ARM64 自包含单文件发布：
+
+```sh
+dotnet publish HDiffTools.App -c Release -r win-x64 -o bin/2.0.1/win-x64
+dotnet publish HDiffTools.App -c Release -r win-arm64 -o bin/2.0.1/win-arm64
+```
+
+也可一次生成两个只包含主 EXE 的 ZIP 包：
+
+```sh
+scripts/release-windows.sh --version 2.0.1
+```
+
+默认输出按版本归档到 `bin/<版本>/`，每个运行架构使用独立子目录：
+
+```text
+bin/2.0.1/
+├── osx-arm64/HDiffTools.app
+├── win-x64/HDiffTools.App.exe
+├── win-arm64/HDiffTools.App.exe
+├── HDiffTools_v2.0.1_win-x64.zip
+└── HDiffTools_v2.0.1_win-arm64.zip
+```
+
+如需改变 `bin` 根目录，可使用 `--output-root <目录>`。
+
+ARM64 主程序为原生 ARM64；当前内置 `hdiffi.exe` 为 x64，因此差分与压缩操作依赖
+Windows on ARM 的 x64 应用兼容能力。
 
 ## macOS 发布、签名与公证
 

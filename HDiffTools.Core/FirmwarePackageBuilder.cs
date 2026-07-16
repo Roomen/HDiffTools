@@ -14,7 +14,7 @@ public sealed class FirmwarePackageBuilder
         string workDir = Path.GetDirectoryName(options.NewFirmwarePath)
             ?? throw new InvalidOperationException("无法确定输出目录");
         string toolDirectory = string.IsNullOrWhiteSpace(options.ToolDirectory) ? AppContext.BaseDirectory : options.ToolDirectory;
-        HdiffiRunner runner = new HdiffiRunner(toolDirectory);
+        using HdiffiRunner runner = new HdiffiRunner(toolDirectory);
         bool toolReady = false;
         void EnsureToolReady()
         {
@@ -45,22 +45,39 @@ public sealed class FirmwarePackageBuilder
 
         if (options.GenerateCompressed)
         {
-            string blankFile = string.IsNullOrWhiteSpace(options.BlankFilePath)
-                ? Path.Combine(toolDirectory, "BLANK.bin")
-                : options.BlankFilePath;
-            if (File.Exists(blankFile))
+            TemporaryEmbeddedFile? embeddedBlank = null;
+            try
             {
-                string compOut = Path.Combine(workDir, $"{newInfo.Version}_{newInfo.Timestamp}_comp.bin");
-                string tmpOut = compOut + ".tmp";
-                EnsureToolReady();
-                runner.CreatePatch(blankFile, options.NewFirmwarePath, tmpOut);
-                PackFile(tmpOut, compOut, 2, options.UserDefine, blankFile, options.NewFirmwarePath);
-                outputs.Add(compOut);
-                messages.Add("成功: 压缩固件 -> " + Path.GetFileName(compOut));
+                string blankFile;
+                if (string.IsNullOrWhiteSpace(options.BlankFilePath))
+                {
+                    embeddedBlank = TemporaryEmbeddedFile.Create("HDiffTools.Core.Resources.BLANK.bin", "BLANK.bin");
+                    blankFile = embeddedBlank.FilePath;
+                    messages.Add("使用内置 BLANK.bin");
+                }
+                else
+                {
+                    blankFile = options.BlankFilePath;
+                }
+
+                if (File.Exists(blankFile))
+                {
+                    string compOut = Path.Combine(workDir, $"{newInfo.Version}_{newInfo.Timestamp}_comp.bin");
+                    string tmpOut = compOut + ".tmp";
+                    EnsureToolReady();
+                    runner.CreatePatch(blankFile, options.NewFirmwarePath, tmpOut);
+                    PackFile(tmpOut, compOut, 2, options.UserDefine, blankFile, options.NewFirmwarePath);
+                    outputs.Add(compOut);
+                    messages.Add("成功: 压缩固件 -> " + Path.GetFileName(compOut));
+                }
+                else
+                {
+                    messages.Add("跳过压缩: 未找到 " + blankFile);
+                }
             }
-            else
+            finally
             {
-                messages.Add("跳过压缩: 未找到 " + blankFile);
+                embeddedBlank?.Dispose();
             }
         }
 

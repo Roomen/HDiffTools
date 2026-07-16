@@ -6,4 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../BLANK.BIN" Link="Resources/BLANK.bin" LogicalName="HDiffTools.Core.Resources.BLANK.bin" />
+    <EmbeddedResource Include="../HDiffTools.App/tools/hdiffi.exe" Link="Resources/hdiffi.exe" LogicalName="HDiffTools.Core.Resources.hdiffi.exe" />
+  </ItemGroup>
+
 </Project>
